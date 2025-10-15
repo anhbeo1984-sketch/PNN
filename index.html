@@ -6,17 +6,36 @@
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background-color: #f4f4f9; }
         
-        /* Cải tiến Input/Button */
-        #search-form { margin-bottom: 25px; display: flex; gap: 10px; }
-        #key-input { padding: 10px; border: 1px solid #ccc; border-radius: 5px; flex-grow: 1; font-size: 16px; }
-        #search-form button { padding: 10px 20px; border: none; border-radius: 5px; background-color: #007bff; color: white; font-weight: bold; cursor: pointer; transition: background-color 0.3s; }
+        /* Cải tiến Input/Button - Kích thước LỚN NHẤT */
+        #search-form { margin-bottom: 25px; display: flex; gap: 12px; }
+        
+        /* Tăng kích thước padding và font-size cho ô nhập liệu */
+        #key-input { 
+            padding: 15px; 
+            border: 1px solid #ccc; 
+            border-radius: 6px; 
+            flex-grow: 1; 
+            font-size: 20px; 
+        }
+        
+        /* Tăng kích thước padding và font-size cho các nút */
+        #search-form button { 
+            padding: 15px 30px; 
+            border: none; 
+            border-radius: 6px; 
+            background-color: #007bff; 
+            color: white; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: background-color 0.3s; 
+            font-size: 18px; 
+        }
         #search-form button:hover { background-color: #0056b3; }
 
         h1 { color: #333; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
         h2 { color: #555; margin-top: 30px; }
 
         #results-container { 
-            /* Bỏ viền cũ, dùng hiệu ứng shadow nhẹ */
             min-height: 50px; 
             white-space: pre-wrap;
         }
@@ -26,13 +45,13 @@
             margin-top: 15px; 
             border: 1px solid #e0e0e0; 
             border-radius: 8px; 
-            overflow: hidden; /* Dùng cho hiệu ứng xen kẽ */
+            overflow: hidden; 
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
         }
         
         /* Tiêu đề dòng */
         .result-block h5 {
-            background-color: #e9ecef; /* Nền xám nhạt */
+            background-color: #e9ecef; 
             color: #333;
             padding: 10px 15px;
             margin: 0;
@@ -49,32 +68,33 @@
         
         /* Hiệu ứng xen kẽ màu nền cho các trường */
         .result-item:nth-child(even) {
-            background-color: #f8f8ff; /* Màu trắng/xanh nhạt cho dòng chẵn */
+            background-color: #f8f8ff; 
         }
         .result-item:last-child {
-            border-bottom: none; /* Bỏ border ở cuối block */
+            border-bottom: none; 
         }
 
         .result-label { 
             font-weight: 600; 
             color: #495057; 
-            min-width: 250px; /* Tăng khoảng cách tối thiểu cho nhãn */
+            min-width: 250px; 
             width: 30%;
             display: inline-block; 
         } 
 
         /* Thêm style cho các giá trị tiền tệ */
         .currency-value {
-            color: #007bff; /* Màu xanh blue */
+            color: #007bff; 
             font-weight: bold;
         }
         
-        /* CSS MỚI cho hiệu ứng fade-in */
+        /* CSS cho hiệu ứng transparent/fade-in NHANH VÀ MƯỢT MÀ HƠN (0.8s) */
         #qr-guide-container {
-            /* Thuộc tính ban đầu: ẩn và trong suốt */
+            /* Đặt lại trạng thái ban đầu là ẩn và trong suốt */
             opacity: 0; 
             visibility: hidden; 
-            transition: opacity 1s ease-in-out, visibility 1s; /* Thiết lập chuyển đổi mượt mà */
+            /* Giảm thời gian chuyển đổi xuống 0.8 giây */
+            transition: opacity 0.8s ease-in-out, visibility 0.8s; 
             text-align: center; 
             margin-top: 40px; 
             padding-top: 20px; 
@@ -83,10 +103,9 @@
         
         /* Class sẽ được thêm bằng JS để hiển thị */
         #qr-guide-container.fade-in-show {
-            opacity: 1;
+            opacity: 1; /* Chuyển từ 0 (trong suốt) -> 1 (hiện rõ) */
             visibility: visible;
         }
-        /* Hết CSS MỚI */
     </style>
 </head>
 <body>
@@ -107,12 +126,6 @@
     </div>
 
  <script>
-    // *** HÀM LỌC KÝ TỰ KHÔNG PHẢI SỐ ĐƯỢC CHÈN TRỰC TIẾP VÀO INPUT SỬ DỤNG oninput:
-    // oninput="this.value = this.value.replace(/[^0-9]/g, '');"
-    // Hàm này đảm bảo rằng bất kỳ ký tự nào không phải là số (0-9) sẽ bị loại bỏ ngay lập tức 
-    // khi người dùng gõ hoặc dán vào ô nhập liệu.
-    
-    // *** 1. CẬP NHẬT URL API CƠ SỞ ***
     const BASE_API_URL = "https://my-fast-search-api.onrender.com/search"; 
     
     const CURRENCY_FIELDS = [
@@ -134,13 +147,11 @@
         return value; 
     }
     
-    // *** HÀM searchData() ***
     async function searchData(searchType) {
         const key = document.getElementById('key-input').value.trim();
         const resultsContainer = document.getElementById('results-container');
         const keyLabel = (searchType === 'cccd') ? 'CCCD' : 'Mã số thuế';
         
-        // Kiểm tra chắc chắn chỉ là số trước khi tìm kiếm
         if (!/^\d+$/.test(key)) {
             resultsContainer.innerHTML = `<span style="color: #dc3545;">❌ Lỗi:</span> Vui lòng chỉ nhập ký tự số vào ô tìm kiếm.`;
             return;
@@ -154,9 +165,7 @@
         resultsContainer.innerHTML = "Đang tìm kiếm...";
 
         try {
-            // DÙNG BASE_API_URL VÀ NỐI ENDPOINT CỤ THỂ
             const url = `${BASE_API_URL}/${searchType}?key=${encodeURIComponent(key)}`;
-
             const response = await fetch(url);
             const data = await response.json(); 
 
@@ -210,7 +219,7 @@
         }
     }
     
-    // *** LOGIC ENTER THÔNG MINH MỚI ***
+    // LOGIC ENTER THÔNG MINH
     document.getElementById('key-input').addEventListener('keypress', function(event) {
         if (event.key === 'Enter') { 
             event.preventDefault(); 
@@ -219,10 +228,8 @@
             let searchType;
 
             if (keyLength === 10) {
-                // Độ dài 10 ký tự -> Mặc định tìm theo Mã số thuế (MST)
                 searchType = 'mst';
             } else {
-                // Độ dài khác 10 ký tự -> Mặc định tìm theo CCCD
                 searchType = 'cccd';
             }
 
@@ -230,12 +237,15 @@
         }
     });
 
-    // *** Kích hoạt hiệu ứng Fade-in sau khi tải xong trang ***
+    // Kích hoạt hiệu ứng Fade-in sau khi tải xong trang 
     document.addEventListener('DOMContentLoaded', function() {
         const qrContainer = document.getElementById('qr-guide-container');
-        setTimeout(() => {
-            qrContainer.classList.add('fade-in-show');
-        }, 300); 
+        if (qrContainer) {
+             // Delay 300ms sau đó thêm class để kích hoạt hiệu ứng transition 0.8s
+             setTimeout(() => {
+                qrContainer.classList.add('fade-in-show');
+            }, 300); 
+        }
     });
 </script>
 
